@@ -28,32 +28,37 @@ export class AuthService {
 
   private readonly baseUrl = environment.apis.auth;
 
-  /**
-   * Getter que lê o usuário do localStorage.
-   * Útil para leituras pontuais, mas não reage a mudanças em tempo real.
-   */
   get usuarioLogado(): Usuario | null {
     return this.tokenService.obterUsuario();
   }
 
-  /**
-   * Signal reativo que reflete o estado do usuário logado.
-   * Use este nos componentes que precisam reagir a login/logout automaticamente.
-   */
   get usuarioLogadoSignal(): Signal<Usuario | null> {
     return this.tokenService.usuarioLogado.asReadonly();
   }
 
   login(email: string, senha: string): Observable<LoginResponse> {
+    console.log('AUTH.SERVICE - iniciando login para:', email);
+
     const body: LoginRequest = { email, senha };
 
     return this.http.post<LoginResponse>(`${this.baseUrl}/login`, body).pipe(
       tap((resposta) => {
+        console.log('AUTH.SERVICE - resposta do login recebida');
+
+        if (!resposta?.accessToken) {
+          console.error('AUTH.SERVICE - accessToken ausente na resposta');
+          throw new Error('accessToken ausente');
+        }
+
         const token = resposta.accessToken;
         const usuario = this.extrairUsuarioDoToken(token);
 
+        console.log('AUTH.SERVICE - usuario extraído:', usuario);
+
         this.tokenService.salvarToken(token);
         this.tokenService.salvarUsuario(usuario);
+
+        console.log('AUTH.SERVICE - token e usuario salvos');
       })
     );
   }
@@ -63,15 +68,18 @@ export class AuthService {
     this.router.navigate(['/login']);
   }
 
-  /**
-   * Agora verifica também se o token ainda é válido (não expirou).
-   */
   estaLogado(): boolean {
     const token = this.tokenService.obterToken();
+    console.log('AUTH.SERVICE - estaLogado. Token existe?', !!token);
+
     if (!token) {
       return false;
     }
-    return !this.tokenService.tokenExpirado();
+
+    const expirado = this.tokenService.tokenExpirado();
+    console.log('AUTH.SERVICE - estaLogado. Token expirado?', expirado);
+
+    return !expirado;
   }
 
   temPermissao(permission: string): boolean {

@@ -15,19 +15,19 @@ export const MENU_ITEMS: MenuItem[] = [
         label: 'Cadastrar Movimento',
         icon: 'add_circle',
         rota: '/tesouraria/movimento-financeiro/cadastro',
-        permissao: 'TESOURARIA_MOVIMENTO_FINANCEIRO_CREATE'
+        permissao: 'PERMISSION_TESOURARIA_MOVIMENTO_FINANCEIRO_CREATE'
       },
       {
         label: 'Consultar Movimentos',
         icon: 'search',
         rota: '/tesouraria/movimento-financeiro/consulta',
-        permissao: 'TESOURARIA_MOVIMENTO_FINANCEIRO_READ'
+        permissao: 'PERMISSION_TESOURARIA_MOVIMENTO_FINANCEIRO_READ'
       },
       {
         label: 'Relatório',
         icon: 'bar_chart',
         rota: '/tesouraria/movimento-financeiro/relatorio',
-        permissao: 'TESOURARIA_MOVIMENTO_FINANCEIRO_READ'
+        permissao: 'PERMISSION_TESOURARIA_MOVIMENTO_FINANCEIRO_READ'
       }
     ]
   }

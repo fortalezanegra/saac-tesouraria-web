@@ -16,14 +16,19 @@ export class TokenService {
   }
 
   salvarToken(token: string): void {
+    console.log('TOKEN.SERVICE - salvando token. Tamanho:', token?.length);
     localStorage.setItem(this.TOKEN_KEY, token);
+    console.log('TOKEN.SERVICE - token salvo no localStorage');
   }
 
   obterToken(): string | null {
-    return localStorage.getItem(this.TOKEN_KEY);
+    const token = localStorage.getItem(this.TOKEN_KEY);
+    console.log('TOKEN.SERVICE - obterToken. Existe?', !!token, 'Tamanho:', token?.length);
+    return token;
   }
 
   salvarUsuario(usuario: Usuario): void {
+    console.log('TOKEN.SERVICE - salvando usuario:', usuario);
     localStorage.setItem(this.USER_KEY, JSON.stringify(usuario));
     this.usuarioLogado.set(usuario);
   }
@@ -46,13 +51,10 @@ export class TokenService {
     this.usuarioLogado.set(null);
   }
 
-  /**
-   * Verifica se o token JWT está expirado.
-   * Retorna true se não houver token ou se o 'exp' for menor que o horário atual.
-   */
   tokenExpirado(): boolean {
     const token = this.obterToken();
     if (!token) {
+      console.log('TOKEN.SERVICE - tokenExpirado: true (token ausente)');
       return true;
     }
 
@@ -61,13 +63,23 @@ export class TokenService {
       const payloadJson = this.base64UrlDecode(payloadBase64);
       const payload = JSON.parse(payloadJson);
 
+      console.log('TOKEN.SERVICE - payload decodificado:', payload);
+
       if (!payload.exp) {
-        return false; // token sem expiração
+        console.log('TOKEN.SERVICE - tokenExpirado: false (sem exp)');
+        return false;
       }
 
-      // exp vem em segundos; Date.now() em milissegundos
-      return payload.exp * 1000 < Date.now();
-    } catch {
+      const expMs = payload.exp * 1000;
+      const agora = Date.now();
+
+      console.log('TOKEN.SERVICE - exp:', new Date(expMs).toISOString());
+      console.log('TOKEN.SERVICE - agora:', new Date(agora).toISOString());
+      console.log('TOKEN.SERVICE - expirado?', expMs < agora);
+
+      return expMs < agora;
+    } catch (erro) {
+      console.error('TOKEN.SERVICE - erro ao decodificar token:', erro);
       return true;
     }
   }
